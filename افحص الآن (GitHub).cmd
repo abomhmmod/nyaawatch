@@ -3,7 +3,7 @@ rem NyaaWatch: ask GitHub to run a scan now and show its progress here.
 rem The bot runs ONLY on GitHub Actions; this window never scans from this PC.
 setlocal
 set REPO=abomhmmod/nyaawatch
-set WF=scan.yml
+set WF=nyaawatch.yml
 title NyaaWatch - scan now on GitHub
 where gh >nul 2>&1 || (
   echo GitHub CLI ^(gh^) is not installed. Get it from https://cli.github.com then run:  gh auth login

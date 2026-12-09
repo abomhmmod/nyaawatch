@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-nyaa_hidden_torrents.py — NyaaWatch
-===================================
+nyaawatch.py — NyaaWatch · مراقب nyaa
+====================================
 Finds HIDDEN (unlisted) torrents on nyaa.si and sends each new one to a Telegram bot.
-Runs on GitHub Actions (see .github/workflows/scan.yml); this file is the engine.
+Runs on GitHub Actions (see .github/workflows/nyaawatch.yml); this file is the engine.
 
 How a hidden torrent is detected: nyaa ids are sequential; a hidden torrent is absent
 from the listings, the search and the RSS feed, but its /view/{id} page still answers
@@ -58,6 +58,9 @@ STATE_PATH = os.path.join(DATA_DIR, "state.json")
 # The page is published by GitHub Pages from the docs/ folder of the main branch.
 HTML_PATH = os.path.join(DATA_DIR, "docs", "index.html")
 NOTIFY_CAP = 15               # torrents sent per run; the rest wait in state.json "unsent"
+FLOOD_RETRIES = 2             # tries again after a Telegram flood wait (HTTP 429), per message
+FLOOD_WAIT_BUDGET = 60        # seconds of flood waiting per run, all messages together
+_flood_waited = 0.0
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -542,43 +545,61 @@ def _telegram_buttons(t):
     return {"inline_keyboard": [row]} if row else None
 
 
-def _send_telegram(token, chat_id, text, html=False, buttons=None, verbose=False):
-    """One sendMessage call. Returns True only when Telegram answered HTTP 200 with ok:true.
-    HTML that Telegram refuses (HTTP 400) is retried once as plain text."""
-    url = "https://api.telegram.org/bot%s/sendMessage" % token
-    fields = {"chat_id": chat_id, "text": text[:4000],
-              "disable_web_page_preview": "true"}
-    if html:
-        fields["parse_mode"] = "HTML"
-    if buttons:
-        fields["reply_markup"] = json.dumps(buttons, ensure_ascii=False)
-    req = urlrequest.Request(url, data=urlparse.urlencode(fields).encode("utf-8"),
-                             headers={"User-Agent": USER_AGENT}, method="POST")
+def _retry_after(e):
+    """Seconds Telegram asks to wait in a 429 answer (5 when it does not say)."""
     try:
-        with urlrequest.urlopen(req, timeout=20) as r:
-            body = r.read()
-            try:
-                return r.status == 200 and bool(json.loads(body).get("ok"))
-            except ValueError:
+        return max(0.0, float(json.loads(e.read()).get("parameters", {}).get("retry_after", 5)))
+    except Exception:
+        return 5.0
+
+
+def _send_telegram(token, chat_id, text, html=False, buttons=None, verbose=False):
+    """One message. Returns True only when Telegram answered HTTP 200 with ok:true.
+    HTML that Telegram refuses (HTTP 400) is retried once as plain text.
+    A flood wait (HTTP 429) is obeyed (retry_after plus a second) and the message tried again, but
+    with two limits: FLOOD_RETRIES per message, and FLOOD_WAIT_BUDGET seconds of waiting for the
+    whole run. Past either, the message is left unsent (state.json "unsent" keeps the torrent
+    for the next run) instead of waiting again and again inside a four-minute job."""
+    global _flood_waited
+    url = "https://api.telegram.org/bot%s/sendMessage" % token
+    floods = 0
+    while True:
+        fields = {"chat_id": chat_id, "text": text[:4000],
+                  "disable_web_page_preview": "true"}
+        if html:
+            fields["parse_mode"] = "HTML"
+        if buttons:
+            fields["reply_markup"] = json.dumps(buttons, ensure_ascii=False)
+        req = urlrequest.Request(url, data=urlparse.urlencode(fields).encode("utf-8"),
+                                 headers={"User-Agent": USER_AGENT}, method="POST")
+        try:
+            with urlrequest.urlopen(req, timeout=20) as r:
+                body = r.read()
+                try:
+                    return r.status == 200 and bool(json.loads(body).get("ok"))
+                except ValueError:
+                    return False
+        except urlerror.HTTPError as e:
+            if html and e.code == 400:
+                text, html = html_module.unescape(_RE_TAGS.sub("", text)), False
+                continue                       # once: html is now off
+            if e.code == 429:
+                wait = _retry_after(e) + 1
+                if floods < FLOOD_RETRIES and _flood_waited + wait <= FLOOD_WAIT_BUDGET:
+                    floods += 1
+                    _flood_waited += wait
+                    time.sleep(wait)
+                    continue
+                warn("  [telegram] flood wait of %ds not taken (tries %d, waited %ds this run)"
+                     % (wait, floods, _flood_waited))
                 return False
-    except urlerror.HTTPError as e:
-        if html and e.code == 400:
-            plain = html_module.unescape(_RE_TAGS.sub("", text))
-            return _send_telegram(token, chat_id, plain, False, buttons, verbose)
-        if e.code == 429:
-            try:
-                wait = float(json.loads(e.read()).get("parameters", {}).get("retry_after", 5))
-            except Exception:
-                wait = 5.0
-            time.sleep(min(wait, 60) + 1)
-            return _send_telegram(token, chat_id, text, html, buttons, verbose) if wait <= 60 else False
-        if verbose:
-            warn("  [telegram] HTTP %s: %s" % (e.code, e.read()[:200]))
-        return False
-    except (urlerror.URLError, TimeoutError, OSError) as e:
-        if verbose:
-            warn("  [telegram] send failed: %r" % e)
-        return False
+            if verbose:
+                warn("  [telegram] HTTP %s: %s" % (e.code, e.read()[:200]))
+            return False
+        except (urlerror.URLError, TimeoutError, OSError) as e:
+            if verbose:
+                warn("  [telegram] send failed: %r" % e)
+            return False
 
 
 def send_text(text, verbose=False):
@@ -879,7 +900,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التورنتات المخفية — Nyaa</title>
+<title>مراقب nyaa — التورنتات المخفيّة</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;margin:0;background:#eef0f2;color:#222}
@@ -918,7 +939,7 @@ footer{text-align:center;color:#999;font-size:12px;padding:18px}
 </head>
 <body>
 <div class="topbar">
-  <div class="logo">🐱 التورنتات المخفية — Nyaa</div>
+  <div class="logo">🐱 مراقب nyaa — التورنتات المخفيّة</div>
   <div class="stats">المجموع: <b id="total">0</b> &nbsp;|&nbsp; المعروض: <b id="count">0</b> &nbsp;|&nbsp; جديد هذه المرة: <b id="newcount">0</b></div>
   <div class="spacer"></div>
   <input id="search" type="search" placeholder="🔍 ابحث بالاسم أو التصنيف...">
@@ -940,7 +961,7 @@ footer{text-align:center;color:#999;font-size:12px;padding:18px}
     <button id="last">الأقدم ⏭</button>
   </div>
 </div>
-<footer>NyaaWatch — التورنتات المخفية في nyaa.si، يفحصها GitHub Actions ويرسل الجديد إلى تيليغرام. للاستخدام الشخصيّ.</footer>
+<footer>مراقب nyaa (NyaaWatch) — التورنتات المخفيّة في nyaa.si، يفحصها GitHub Actions ويرسل الجديد إلى تيليغرام. للاستخدام الشخصيّ.</footer>
 <script>
 const DATA = __DATA__;
 const META = __META__;
@@ -952,7 +973,7 @@ function pages(){return Math.max(1, Math.ceil(filtered.length / PER));}
 function render(){
   const tb=$('#rows'), start=page*PER, rows=filtered.slice(start,start+PER);
   if(!filtered.length){
-    tb.innerHTML='<tr><td class="empty" colspan="8">لا توجد تورنتات مخفية في الأرشيف بعد.<br>شغّل الاختصار مرة أخرى لاحقًا لفحص أحدث المعرّفات.</td></tr>';
+    tb.innerHTML='<tr><td class="empty" colspan="8">لا توجد تورنتات مخفيّة في الأرشيف بعد.<br>البوت يفحص أحدث المعرّفات كلّ 30 دقيقة، فعُد لاحقًا.</td></tr>';
   } else {
     tb.innerHTML=rows.map(function(t){
       const badge=t.status==='hidden'?'<span class="b-h">مخفي</span>':'<span class="b-u">غير مؤكد</span>';

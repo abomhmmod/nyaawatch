@@ -10,6 +10,10 @@ on:
         description: "أرسل رسالة اختبار فقط (دون فحص)"
         type: boolean
         default: false
+      publish_page:
+        description: "انشر صفحة الأرشيف الآن (ولو لم يتغيّر الأرشيف)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -18,8 +22,10 @@ jobs:
     timeout-minutes: 4
     # لا يتداخل فحصان. (القيد على مهمّة الفحص وحدها، حتّى لا يحجز انتظارُ مهمّة wake الفحصَ التالي.)
     concurrency:
-      group: nyaa-scan
+      group: nyaawatch
       cancel-in-progress: false
+    outputs:
+      page: ${{ steps.save.outputs.page }}
     env:
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -55,14 +61,14 @@ jobs:
 
       - name: رسالة اختبار
         if: steps.tg.outputs.go == '1' && env.TEST_NOTIFY == 'true'
-        run: python3 -B nyaa_hidden_torrents.py --test-notify
+        run: python3 -B nyaawatch.py --test-notify
 
       - name: الفحص
         id: scan
         if: steps.tg.outputs.go == '1' && env.TEST_NOTIFY != 'true'
         env:
           TZ: Asia/Damascus
-        run: python3 -B nyaa_hidden_torrents.py --max-minutes 1
+        run: python3 -B nyaawatch.py --max-minutes 1
 
       - name: نبضة الصحّة (اختياريّة)
         # إن وُضع السرّ HEALTHCHECK_URL (رابط من خدمة مثل healthchecks.io) نُقر إليه بعد كلّ فحص ناجح،
@@ -75,17 +81,50 @@ jobs:
           curl -fsS -m 10 --retry 2 "$HEALTHCHECK_URL" > /dev/null || echo "لم تصل النبضة (لا يؤثّر في الفحص)."
 
       - name: حفظ التقدّم
+        id: save
         if: always()
         # state.json يتغيّر في كلّ فحص (آخر نقطة)، أمّا archive.json وصفحة docs/index.html فلا تتغيّران
         # إلّا حين يُعثر على تورنت مخفيّ جديد، فلا يكبر المستودع بصفحةٍ تُرفع في كلّ فحص.
+        # page=changed: تغيّرت الصفحة في هذا الفحص، فتنشرها مهمّة page بعده.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add archive.json state.json docs/index.html
           if git diff --cached --quiet; then echo "لا تغيير."; exit 0; fi
+          git diff --cached --quiet -- docs/index.html || echo "page=changed" >> "$GITHUB_OUTPUT"
           git commit -q -m "scan: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
           exit 1
+
+  page:
+    # صفحة الأرشيف (docs/) تنشرها هذه المهمّة على GitHub Pages، حين تتغيّر فقط (وُجد تورنت مخفيّ جديد)،
+    # وفي تشغيل الجدولة الاحتياطيّ (فيُصلَح نشرٌ فشل)، وحين تُطلب يدويًّا (خانة publish_page).
+    # كانت Pages تبني الصفحة من الفرع عند كلّ دفعٍ إليه، أي بعد كلّ فحص: 48 بناءً في اليوم والصفحة لم تتغيّر.
+    # (Settings ← Pages ← Source: GitHub Actions.)
+    needs: scan
+    if: ${{ needs.scan.outputs.page == 'changed' || github.event_name == 'schedule' || inputs.publish_page == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: nyaawatch-page
+      cancel-in-progress: false
+    steps:
+      # آخر نسخة من الفرع: فيها الصفحة التي رفعها الفحص للتوّ.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v5
 
   wake:
     # الإيقاظ الذاتيّ: بعد انتهاء الفحص ينتظر GitHub مدّة مؤقّت البيئة wake-30 (30 دقيقة؛ تُضبط من
@@ -117,7 +156,7 @@ jobs:
             echo "::error::$1"
             code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TG_CHAT}" \
-              --data-urlencode "text=⚠️ ${GITHUB_REPOSITORY}: $2") || true
+              --data-urlencode "text=⚠️ مراقب nyaa: $2") || true
             echo "Telegram warning: HTTP ${code:-none}"
           }
           wf="${GITHUB_WORKFLOW_REF#*/.github/workflows/}"; wf="${wf%@*}"
