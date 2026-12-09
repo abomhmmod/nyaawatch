@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Offline tests for NyaaWatch · مراقب nyaa (no network, nothing sent):   python -m unittest test_nyaawatch
+"""Offline tests for NyaaWatch · مراقب nyaa (no network, nothing sent):   py -3 tests\\test_nyaawatch.py
 
 They cover what changed on 2026-12-10: the bounded retry on a Telegram flood wait, the files named
 after the bot, and the page published only when it changed."""
@@ -7,17 +7,19 @@ import io
 import json
 import os
 import re
+import sys
 import tempfile
 import unittest
 from unittest import mock
 
-import nyaawatch as nw
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the bot's folder
+sys.path.insert(0, ROOT)
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+import nyaawatch as nw      # noqa: E402
 
 
 def read(*parts):
-    with open(os.path.join(HERE, *parts), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
         return f.read()
 
 
@@ -175,8 +177,8 @@ class Names(unittest.TestCase):
     OLD = ("nyaa_hidden_torrents", "scan.yml", "nyaa-scan", "Nyaahiddenbot", "تيلغرام", "مراقب نياا")
 
     def test_files_are_named_after_the_bot(self):
-        self.assertTrue(os.path.exists(os.path.join(HERE, "nyaawatch.py")))
-        self.assertEqual(sorted(os.listdir(os.path.join(HERE, ".github", "workflows"))), ["nyaawatch.yml"])
+        self.assertTrue(os.path.exists(os.path.join(ROOT,"nyaawatch.py")))
+        self.assertEqual(sorted(os.listdir(os.path.join(ROOT,".github", "workflows"))), ["nyaawatch.yml"])
         wf = read(".github", "workflows", "nyaawatch.yml")
         self.assertIn("\nname: nyaawatch\n", "\n" + wf)
         self.assertIn("group: nyaawatch\n", wf)
