@@ -1,5 +1,50 @@
 [
  {
+  "id": 2198313,
+  "view_url": "https://nyaa.si/view/2198313",
+  "download_url": "https://nyaa.si/download/2198313.torrent",
+  "title": "Meguc/a/ rewatch 2027 for local syncing",
+  "category": "Anime - English-translated",
+  "category_id": "1_0",
+  "submitter": "Fancutfags",
+  "ts": 1797516000,
+  "date": "2026-12-17 17:00",
+  "size": "8.2 GiB",
+  "seeders": "1",
+  "leechers": "0",
+  "completed": "0",
+  "info_hash": "e27eed129e865551c18f2802b729b47630ee46e3",
+  "magnet": "magnet:?xt=urn:btih:e27eed129e865551c18f2802b729b47630ee46e3&dn=Meguc%2Fa%2F%20rewatch%202027%20for%20local%20syncing&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce",
+  "hidden_cue": true,
+  "status": "hidden",
+  "information": "https://ffclock.awaclus.eu",
+  "description": "The stream contains the full Madoka Magica fancut by Fancutfags (v2.2 Movie Edition), Rebellion by Meguca, Concept Movie by Anon, and a selection of the Walpurgis no Kaiten trailers from YouTube, plus intermissions every three episodes and a 5-minute intro.\n\nThese files are the exact same files that are being streamed.\nHow to sync\nOption 1: based on CyTube timestamp\na) If it's 18:55 UTC and you are here and you have the files downloaded, start your local playback of each file when CyTube starts that part of the stream.\n- You don't have to wait for the stream to load and start playing; just start your playback as soon as the previous video disappears from the queue.\nb) If you need to sync but the stream already started, load the stream on CyTube so that you see the timestamp, then sync with that.\n- If you have the channel JavaScript enabled, you can click on \"Show video time\" under the chat to display the timestamp.\n- If you are unable to load the stream and don't have the \"Show video time\" button, you have to use option 2.\nOption 2: based on https://ffclock.awaclus.eu/\n- This site just outright tells you which file is playing and what the timestamp is, but it's a pre-calculated estimate, it doesn't pull any data from the stream.\n- If everything goes as expected, it might be off by like 0-5 seconds probably, which is acceptably in sync with the stream.\n- In the unlikely event that the stream is unexpectedly delayed for some reason, it could be off by much more.\n- It also uses ",
+  "file_count": 5,
+  "files": [
+   [
+    "ff2027-1.webm",
+    "2.7 GiB"
+   ],
+   [
+    "ff2027-2.webm",
+    "3.1 GiB"
+   ],
+   [
+    "ff2027-3.webm",
+    "2.4 GiB"
+   ],
+   [
+    "readme.txt",
+    "2.3 KiB"
+   ],
+   [
+    "rewatch info 2027.jpg",
+    "316.6 KiB"
+   ]
+  ],
+  "first_seen": 1797517799
+ },
+ {
   "id": 2198191,
   "view_url": "https://nyaa.si/view/2198191",
   "download_url": "https://nyaa.si/download/2198191.torrent",
