@@ -1,5 +1,63 @@
 [
  {
+  "id": 2198881,
+  "view_url": "https://nyaa.si/view/2198881",
+  "download_url": "https://nyaa.si/download/2198881.torrent",
+  "title": "[Some-Stuffs] Pocket Monsters (2023) 162 (1080p HEVC 10-bit) [CBF8BF5C]",
+  "category": "Anime - English-translated",
+  "category_id": "1_0",
+  "submitter": "Toa_of_Gallifrey",
+  "ts": 1797652579,
+  "date": "2026-12-19 06:56",
+  "size": "1.1 GiB",
+  "seeders": "0",
+  "leechers": "1",
+  "completed": "0",
+  "info_hash": "da785dfb702ca0b345053fcb77a89d72aa7a728f",
+  "magnet": "magnet:?xt=urn:btih:da785dfb702ca0b345053fcb77a89d72aa7a728f&dn=%5BSome-Stuffs%5D%20Pocket%20Monsters%20%282023%29%20162%20%281080p%20HEVC%2010-bit%29%20%5BCBF8BF5C%5D&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce",
+  "hidden_cue": true,
+  "status": "hidden",
+  "information": "https://some-stuffs.com/",
+  "description": "To avoid running into problems playing any of our releases, please use mpv!\nGet the most up-to-date subs for this project here.\nComp\n\nJust the default track this episode because there were no honorifics.",
+  "file_count": 1,
+  "files": [
+   [
+    "[Some-Stuffs] Pocket Monsters (2023) 162 (1080p HEVC 10-bit) [CBF8BF5C].mkv",
+    "1.1 GiB"
+   ]
+  ],
+  "first_seen": 1797653156
+ },
+ {
+  "id": 2198880,
+  "view_url": "https://nyaa.si/view/2198880",
+  "download_url": "https://nyaa.si/download/2198880.torrent",
+  "title": "[Some-Stuffs] Pocket Monsters (2023) 162 (1080p) [F41F6727]",
+  "category": "Anime - English-translated",
+  "category_id": "1_0",
+  "submitter": "Toa_of_Gallifrey",
+  "ts": 1797652577,
+  "date": "2026-12-19 06:56",
+  "size": "516.7 MiB",
+  "seeders": "0",
+  "leechers": "1",
+  "completed": "0",
+  "info_hash": "ef450bc86a10b8e2e9e3eafc9a2a396baef390a4",
+  "magnet": "magnet:?xt=urn:btih:ef450bc86a10b8e2e9e3eafc9a2a396baef390a4&dn=%5BSome-Stuffs%5D%20Pocket%20Monsters%20%282023%29%20162%20%281080p%29%20%5BF41F6727%5D&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce",
+  "hidden_cue": true,
+  "status": "hidden",
+  "information": "https://some-stuffs.com/",
+  "description": "To avoid running into problems playing any of our releases, please use mpv!\nGet the most up-to-date subs for this project here.\n\nJust the default track this episode because there were no honorifics.",
+  "file_count": 1,
+  "files": [
+   [
+    "[Some-Stuffs] Pocket Monsters (2023) 162 (1080p) [F41F6727].mkv",
+    "516.7 MiB"
+   ]
+  ],
+  "first_seen": 1797653156
+ },
+ {
   "id": 2198721,
   "view_url": "https://nyaa.si/view/2198721",
   "download_url": "https://nyaa.si/download/2198721.torrent",
