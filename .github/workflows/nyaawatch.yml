@@ -70,16 +70,6 @@ jobs:
           TZ: Asia/Damascus
         run: python3 -B nyaawatch.py --max-minutes 1
 
-      - name: نبضة الصحّة (اختياريّة)
-        # إن وُضع السرّ HEALTHCHECK_URL (رابط من خدمة مثل healthchecks.io) نُقر إليه بعد كلّ فحص ناجح،
-        # فتنبّهك تلك الخدمة إن سكت البوت. وبلا السرّ لا يُفعل شيء.
-        if: steps.scan.outcome == 'success'
-        env:
-          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
-        run: |
-          [ -n "$HEALTHCHECK_URL" ] || { echo "لا رابط نبضة."; exit 0; }
-          curl -fsS -m 10 --retry 2 "$HEALTHCHECK_URL" > /dev/null || echo "لم تصل النبضة (لا يؤثّر في الفحص)."
-
       - name: حفظ التقدّم
         id: save
         if: always()
@@ -95,6 +85,16 @@ jobs:
           git commit -q -m "scan: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
           exit 1
+
+      - name: نبضة الصحّة (اختياريّة)
+        # إن وُضع السرّ HEALTHCHECK_URL (رابط من خدمة مثل healthchecks.io) نُقر إليه بعد كلّ فحص ناجح،
+        # فتنبّهك تلك الخدمة إن سكت البوت. وبلا السرّ لا يُفعل شيء.
+        if: success() && steps.scan.outcome == 'success'      # بعد الحفظ: فإن لم يُحفظ لم تُرسل
+        env:
+          HEALTHCHECK_URL: ${{ secrets.HEALTHCHECK_URL }}
+        run: |
+          [ -n "$HEALTHCHECK_URL" ] || { echo "لا رابط نبضة."; exit 0; }
+          curl -fsS -m 10 --retry 2 "$HEALTHCHECK_URL" > /dev/null || echo "لم تصل النبضة (لا يؤثّر في الفحص)."
 
   page:
     # صفحة الأرشيف (docs/) تنشرها هذه المهمّة على GitHub Pages، حين تتغيّر فقط (وُجد تورنت مخفيّ جديد)،

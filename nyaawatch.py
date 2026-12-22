@@ -610,9 +610,9 @@ def send_text(text, verbose=False):
     return _send_telegram(tok, chat, text, verbose=verbose)
 
 
-def send_torrents(items, header=None, verbose=False):
+def send_torrents(items, header=None, verbose=False, accepted=None):
     """Sends one formatted message per torrent (plus a header when several).
-    Returns the ids Telegram accepted; a torrent whose message failed is NOT in it."""
+    accepted(id) is called right after Telegram accepts each one. Returns the ids Telegram accepted; a torrent whose message failed is NOT in it."""
     tok, chat = telegram_target()
     if not items or not tok:
         return []
@@ -623,24 +623,31 @@ def send_torrents(items, header=None, verbose=False):
     for t in items:
         if _send_telegram(tok, chat, _notify_message(t), True, _telegram_buttons(t), verbose):
             sent.append(int(t["id"]))
+            if accepted:
+                accepted(int(t["id"]))
         else:
             warn("  [telegram] not sent, will retry next run: #%s" % t.get("id"))
         time.sleep(0.4)
     return sent
 
 
+def _set_unsent(ids):
+    st = load_state()
+    st["unsent"] = sorted(ids, reverse=True)
+    save_state(st)
+
+
 def notify_new(new_items, verbose=False):
     """Sends the new hidden torrents plus any left unsent by earlier runs (state.json "unsent"),
-    newest first, at most NOTIFY_CAP per run. Whatever Telegram did not accept stays in "unsent"
-    for the next run. Returns the number sent now."""
-    st = load_state()
-    unsent = {int(i) for i in st.get("unsent") or []}
+    newest first, at most NOTIFY_CAP per run. All of them are in "unsent" before the first message,
+    and each leaves it when Telegram accepts it, so a run cut while sending loses none.
+    Returns the number sent now."""
+    unsent = {int(i) for i in load_state().get("unsent") or []}
     unsent.update(int(t["id"]) for t in new_items)
     if not unsent:
         return 0
+    _set_unsent(unsent)
     if not telegram_target()[0]:
-        st["unsent"] = sorted(unsent, reverse=True)
-        save_state(st)
         warn("[notify] TELEGRAM_TOKEN / TELEGRAM_CHAT_ID not set — %d torrent(s) kept in state.json unsent."
              % len(unsent))
         return 0
@@ -649,11 +656,13 @@ def notify_new(new_items, verbose=False):
     queue = [by_id[i] for i in sorted(unsent, reverse=True) if i in by_id]
     batch = queue[:NOTIFY_CAP]
     header = "🆕 **تورنتات مخفية جديدة على Nyaa** — %d" % len(batch)
-    sent = send_torrents(batch, header, verbose)
-    left = sorted((unsent & set(by_id)) - set(sent), reverse=True)
-    st = load_state()
-    st["unsent"] = left
-    save_state(st)
+    left = unsent & set(by_id)
+
+    def accepted(tid):
+        left.discard(tid)
+        _set_unsent(left)
+    sent = send_torrents(batch, header, verbose, accepted)
+    _set_unsent(left)
     if sent:
         info("Sent %d notification(s) about new items." % len(sent))
     if left:
@@ -725,8 +734,9 @@ def probe_candidates(base, candidates, args, checkpoint=None):
                 if v:
                     warn("  [error] %s" % e)
 
-            if status is None or status in (403, 429) or 500 <= status <= 599:
-                # لم يُفحص فعلًا (حظر/خطأ شبكة): يُعاد إلى قائمة الانتظار.
+            real = status is not None and is_real_page(status, body)
+            if not real and status not in (404, 410):
+                # لم يُفحص فعلًا (حظر، أو خطأ شبكة، أو صفحة حماية بجواب 200، أو تحويل): يُعاد إلى قائمة الانتظار.
                 blocks += 1
                 consec += 1
                 pend_failed.append(tid)
@@ -734,10 +744,10 @@ def probe_candidates(base, candidates, args, checkpoint=None):
                     warn("\n[stopped] Consecutive blocks (%s) — stopped to protect the site "
                          "and your account." % ("HTTP %s" % status if status else "network"))
                     stop = True
-            elif status == 404:
+            elif not real:
                 deleted += 1
                 consec = 0
-            elif is_real_page(status, body):
+            else:
                 consec = 0
                 rec = parse_view(tid, body, base)
                 if rec["status"] == "hidden":
@@ -749,8 +759,6 @@ def probe_candidates(base, candidates, args, checkpoint=None):
                         warn("  ✓ %s [%d] %s"
                              % ("HIDDEN" if rec["status"] == "hidden"
                                 else "unconfirmed", tid, rec["title"][:60]))
-            else:
-                consec = 0
             processed = i
             if stop:
                 break
@@ -855,10 +863,11 @@ def _scan_pending(args, base, max_id, rss_ids):
         if lowest_done is not None:
             hold["low"] = lowest_done
         hold["failed"].extend(failed_batch)
-        save_gaps()
         if found_batch:
-            stats["new"] += _commit_found(args, found_batch)
+            stats["new"] += _commit_found(args, found_batch, save_gaps)
             build_html(load_archive(), stats["new"], args.per_page)
+        else:
+            save_gaps()
 
     found, deleted, blocks, processed = probe_candidates(base, candidates, args, checkpoint)
     if processed == len(candidates):
@@ -1073,15 +1082,20 @@ def build_parser():
     return p
 
 
-def _commit_found(args, items):
+def _commit_found(args, items, saved=None):
     """Merges what was found into the archive, saves it, then sends the new ones.
     Sending is recorded only when Telegram accepts a message (see notify_new);
-    the rest wait in state.json "unsent". Returns the number of new torrents."""
+    the rest wait in state.json "unsent". Order matters when a run is cut: "unsent", the archive,
+    then saved() (their ids are scanned), then the messages. Returns the number of new torrents."""
     archive = load_archive()
     existing_ids = {int(t["id"]) for t in archive}
     new_items = [t for t in items if int(t.get("id", -1)) not in existing_ids]
     merged, new_count = merge_archive(archive, items, args.max_keep)
+    if new_items:
+        _set_unsent({int(i) for i in load_state().get("unsent") or []} | {int(t["id"]) for t in new_items})
     save_archive(merged)
+    if saved:
+        saved()
     try:
         notify_new(new_items, args.verbose)
     except Exception as e:
@@ -1172,6 +1186,9 @@ def main(argv=None):
          % (stats["found"], new_count, total, stats["deleted"]))
     if path:
         info("Page rebuilt: %s" % path)
+    if stats["blocks"] >= MAX_CONSECUTIVE_BLOCKS and stats["blocks"] == stats["probed"]:
+        warn("[error] nyaa answered none of the ids — the run is red, so no heartbeat is sent.")
+        return 2
     return 0
 
 

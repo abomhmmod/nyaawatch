@@ -172,6 +172,60 @@ class Unsent(unittest.TestCase):
         self.assertEqual(nw.notify_new(items), nw.NOTIFY_CAP)
         self.assertEqual(len(nw.load_state()["unsent"]), 5)
 
+    def test_a_run_cut_while_sending_loses_nothing(self):
+        """The runner is killed at the second message: the first is not sent again, the rest are."""
+        items, cut = [self.torrent(i) for i in (1, 2, 3)], []
+
+        def send(token, chat, text, *a, **k):
+            m = re.search(r"<b>T(\d+)</b>", text)
+            if m and cut:
+                raise KeyboardInterrupt
+            if m:
+                cut.append(int(m.group(1)))
+            return True
+        args = nw.build_parser().parse_args([])
+        order = []
+        with mock.patch.object(nw, "_send_telegram", send), self.assertRaises(KeyboardInterrupt):
+            nw._commit_found(args, items, lambda: order.append((nw.load_state()["unsent"], len(nw.load_archive()))))
+        self.assertEqual(order, [([3, 2, 1], 3)])       # both are on disk before the ids count as scanned
+        self.assertEqual((cut, nw.load_state()["unsent"]), ([3], [2, 1]))
+        self.accept = {1, 2}
+        self.assertEqual(nw.notify_new([]), 2)
+
+
+class Exit(unittest.TestCase):
+    def test_a_scan_that_read_nothing_is_red(self):
+        n = nw.MAX_CONSECUTIVE_BLOCKS
+        for blocks, probed, code in ((n, n, 2), (n, n + 40, 0), (1, 1, 0), (0, 0, 0)):
+            stats = {"blocks": blocks, "probed": probed, "found": 0, "deleted": 0, "committed": True}
+            with mock.patch.object(nw, "scan", lambda a: ([], stats)), mock.patch.object(nw, "load_state", lambda: {}), \
+                    mock.patch.object(nw, "_finalize", lambda *a: (0, 0, None)), mock.patch.object(nw, "info", lambda m: None), \
+                    mock.patch.object(nw, "warn", lambda m: None), mock.patch.object(nw, "_setup_console", lambda: None):
+                self.assertEqual(nw.main([]), code)
+
+
+class Probe(unittest.TestCase):
+    """Only a real page or a 404 counts as scanned."""
+    PAGE = '<h3 class="panel-title">T</h3>'
+
+    def probe(self, answers):
+        args, failed = nw.build_parser().parse_args(["--delay", "0"]), []
+        with mock.patch.object(nw, "http_get", lambda url, *a: answers[int(url.rsplit("/", 1)[1])]), \
+                mock.patch.object(nw, "pause", lambda d: None), mock.patch.object(nw, "warn", lambda m: None), \
+                mock.patch("builtins.print"):
+            r = nw.probe_candidates("https://x", sorted(answers, reverse=True), args, lambda f, bad, low: failed.extend(bad))
+        return r, failed
+
+    def test_a_protection_page_is_not_a_scanned_page(self):
+        (_, deleted, blocks, done), failed = self.probe(
+            {9: (200, self.PAGE), 8: (200, "<title>Checking your browser</title>"), 7: (404, ""), 6: (302, ""), 5: (200, self.PAGE)})
+        self.assertEqual((failed, deleted, blocks, done), ([8, 6], 1, 2, 5))
+
+    def test_a_protection_page_every_time_stops_the_scan(self):
+        (_, _, _, done), failed = self.probe({i: (200, "<title>wait</title>") for i in range(1, 60)})
+        self.assertEqual(done, nw.MAX_CONSECUTIVE_BLOCKS)
+        self.assertEqual(len(failed), done)
+
 
 class Names(unittest.TestCase):
     OLD = ("nyaa_hidden_torrents", "scan.yml", "nyaa-scan", "Nyaahiddenbot", "تيلغرام", "مراقب نياا")
