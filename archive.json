@@ -1,5 +1,69 @@
 [
  {
+  "id": 2201431,
+  "view_url": "https://nyaa.si/view/2201431",
+  "download_url": "https://nyaa.si/download/2201431.torrent",
+  "title": "DRAMAtical Murder recode NITRO ARCHIVE English",
+  "category": "Software - Games",
+  "category_id": "6_0",
+  "submitter": "Anonymous",
+  "ts": 1798317406,
+  "date": "2026-12-26 23:36",
+  "size": "8.7 GiB",
+  "seeders": "0",
+  "leechers": "0",
+  "completed": "0",
+  "info_hash": "38b1c1966755cee1a4361a24a1fe68b384ba64c3",
+  "magnet": "magnet:?xt=urn:btih:38b1c1966755cee1a4361a24a1fe68b384ba64c3&dn=DRAMAtical%20Murder%20recode%20NITRO%20ARCHIVE%20English&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce",
+  "hidden_cue": true,
+  "status": "hidden",
+  "description": "Uploader's note:This is the 1.0 release of the all-ages vita port of DMMD.\n\nI'm going to \"break\" you.\nA story of the future, where the virtual and real, digital and analog intersect.\n\nBoys' Love game publisher NITRO CHiRAL presents Cerebral Clash Adventure game DRAMAtical Murder re:code!\nOriginally published on PlayStation Vita in 2014 and ported to Nintendo Switch in 2025, the game makes its long-awaited debut on Steam!\n\n★ Scenario: Kabura Fuchii, veteran writer of a number of NITRO CHiRAL titles.\n★ Illustration: Honyalala, whose delicate art style and unique worldview have garnered much acclaim.\n★ A visual novel in which the story is influenced by your choices.\n★ Fully voiced by a star-studded cast of voice actors.\n★ Optimized for full HD (1920 x 1080px) screen size in 16:9 aspect ratio.",
+  "file_count": 17,
+  "files": [
+   [
+    "COPYING",
+    "10.2 KiB"
+   ],
+   [
+    "Mware.dll",
+    "3.5 MiB"
+   ],
+   [
+    "cg.npk",
+    "6.8 GiB"
+   ],
+   [
+    "dmmd_re.exe",
+    "3.6 MiB"
+   ],
+   [
+    "dx.npk",
+    "1.2 GiB"
+   ],
+   [
+    "font.npk",
+    "198.6 KiB"
+   ],
+   [
+    "libFLAC_dynamic.dll",
+    "382.5 KiB"
+   ],
+   [
+    "libogg.dll",
+    "24.5 KiB"
+   ],
+   [
+    "libvorbis.dll",
+    "1.6 MiB"
+   ],
+   [
+    "libvorbisfile.dll",
+    "37.5 KiB"
+   ]
+  ],
+  "first_seen": 1798317945
+ },
+ {
   "id": 2201209,
   "view_url": "https://nyaa.si/view/2201209",
   "download_url": "https://nyaa.si/download/2201209.torrent",
