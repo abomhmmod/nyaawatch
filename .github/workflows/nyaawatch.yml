@@ -111,7 +111,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
     concurrency:
       group: nyaawatch-page
       cancel-in-progress: false
@@ -124,6 +124,13 @@ jobs:
         with:
           path: docs
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # قد لا يرى GitHub الملفّ المرفوع في الثواني الأولى («Found 0 artifact(s)»): محاولةٌ ثانية بعد نصف دقيقة.
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: again
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
   wake:

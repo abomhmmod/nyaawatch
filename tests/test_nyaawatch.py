@@ -227,6 +227,23 @@ class Probe(unittest.TestCase):
         self.assertEqual(len(failed), done)
 
 
+    def test_hidden_ones_after_the_latest_visible_are_found_at_once(self):
+        hidden = self.PAGE + '<div class="panel-heading" style="background-color: darkgray;">'
+        pages = {11: (200, hidden), 12: (404, ""), 13: (200, hidden), 14: (200, self.PAGE), 15: (404, ""), 16: (404, ""), 17: (200, hidden)}
+        args, asked = nw.build_parser().parse_args(["--delay", "0"]), []
+
+        def get(url, *a):
+            asked.append(int(url.rsplit("/", 1)[1]))
+            return pages[asked[-1]]
+        with mock.patch.object(nw, "http_get", get), mock.patch.object(nw, "pause", lambda d: None), \
+                mock.patch.object(nw, "info", lambda m: None):
+            self.assertEqual([t["id"] for t in nw.peek(args, "https://x", 10)], [11, 13])
+            self.assertEqual(asked, [11, 12, 13, 14, 15, 16])
+            pages[11] = (503, "")
+            self.assertEqual(nw.peek(args, "https://x", 10), [])         # the site refuses: not asked again
+            self.assertEqual(asked[6:], [11])
+
+
 class Names(unittest.TestCase):
     OLD = ("nyaa_hidden_torrents", "scan.yml", "nyaa-scan", "Nyaahiddenbot", "تيلغرام", "مراقب نياا")
 
@@ -291,6 +308,8 @@ class Workflow(unittest.TestCase):
                       "|| inputs.publish_page == true }}", page)
         self.assertIn("name: github-pages", page)
         self.assertIn("path: docs", page)
+        self.assertEqual(page.count("uses: actions/deploy-pages@"), 2)       # a second try when the first fails
+        self.assertEqual(page.count("steps.deploy.outcome == 'failure'"), 2)
         self.assertIn("page: ${{ steps.save.outputs.page }}", scan)
         self.assertIn('git diff --cached --quiet -- docs/index.html || echo "page=changed" >> "$GITHUB_OUTPUT"', scan)
 

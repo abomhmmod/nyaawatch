@@ -78,6 +78,7 @@ HEADERS = {
 ROWS_PER_PAGE = 75            # nyaa shows 75 rows per listing page
 LISTING_PAGE_CAP = 100        # nyaa blocks listing pages beyond ~100 (anti-scraping)
 MAX_CONSECUTIVE_BLOCKS = 5    # fail-closed after this many blocks in a row
+PEEK_MAX = 8                 # أقصى ما يُجرَّب من الأرقام بعد آخر تورنتٍ ظاهر (انظر peek)
 DISPLAY_PER_PAGE = 30         # hidden torrents shown per page in the HTML
 ARCHIVE_CAP = 500             # keep at most this many (newest) hidden torrents
 CHECKPOINT_SECONDS = 60       # save progress this often while scanning ids
@@ -898,7 +899,38 @@ def scan(args):
         _, max_id, _ = collect_visible(base, 0, 10**12, args.timeout, args.retries, args.delay, v)
     if max_id is None:
         raise RuntimeError("Could not determine the latest id — check your connection.")
-    return _scan_pending(args, base, max_id, rss_ids)
+    found, stats = _scan_pending(args, base, max_id, rss_ids)
+    ahead = peek(args, base, max_id)
+    if ahead:
+        stats["new"] += _commit_found(args, ahead)
+    return found + ahead, stats
+
+
+def peek(args, base, max_id):
+    """المخفيّ المرفوع بعد آخر تورنتٍ ظاهر: القوائم لا تدلّ على رقمه، فيُجرَّب ما بعدها رقمًا رقمًا حتّى رقمين
+    متتاليين لا صفحة لهما. ولا يُعدّ شيءٌ منها مفحوصًا (top على حاله)، فيمرّ عليها الفحص المعتاد حين يصل إليها،
+    وما أُرسل منها هنا في الأرشيف فلا يُعاد."""
+    found, missing = [], 0
+    for tid in range(max_id + 1, max_id + 1 + PEEK_MAX):
+        pause(args.delay)
+        try:
+            status, body = http_get("%s/view/%d" % (base, tid), args.timeout, args.retries, args.delay, args.verbose)
+        except RuntimeError:
+            break
+        if is_real_page(status, body):
+            missing = 0
+            rec = parse_view(tid, body, base)
+            if rec["status"] == "hidden":
+                found.append(rec)
+        elif status in (404, 410):
+            missing += 1
+            if missing == 2:
+                break
+        else:
+            break
+    if found:
+        info("Hidden after the latest visible id: %s" % ", ".join(str(t["id"]) for t in found))
+    return found
 
 
 # --------------------------------------------------------------------------- #
@@ -953,7 +985,7 @@ footer{text-align:center;color:#999;font-size:12px;padding:18px}
   <div class="spacer"></div>
   <input id="search" type="search" placeholder="🔍 ابحث بالاسم أو التصنيف...">
 </div>
-<div class="note">آخر إضافة إلى الأرشيف: <b id="generated"></b> — يُعرض <b id="perpage">30</b> في كل صفحة، وتنتقل للوراء بالأزرار أسفل الجدول. تُحدَّث هذه الصفحة وحدها كلّما وجد الفحص تورنتًا مخفيًّا جديدًا.</div>
+<div class="note">آخر إضافة إلى الأرشيف: <b id="generated"></b> — يُعرض <b id="perpage">30</b> في كل صفحة، وتنتقل للوراء بالأزرار أسفل الجدول. تُحدَّث هذه الصفحة وحدها كلّما وجد الفحص تورنتًا مخفيًّا جديدًا. وعلامة «مخفي» وأعداد البذور والتنزيل كما كانت حين عُثر عليه، فقد يصير بعدها ظاهرًا أو يُحذف: افتح صفحته 🔗 لترى حاله الآن.</div>
 <div class="wrap">
   <table class="t">
     <thead><tr>
