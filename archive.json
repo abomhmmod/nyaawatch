@@ -1,5 +1,32 @@
 [
  {
+  "id": 2202387,
+  "view_url": "https://nyaa.si/view/2202387",
+  "download_url": "https://nyaa.si/download/2202387.torrent",
+  "title": "[AI-Raws] 你的名字。 Your Name. 君の名は。 4K DCPRip MKV",
+  "category": "Anime - English-translated",
+  "category_id": "1_0",
+  "submitter": "Anonymous",
+  "ts": 1798604737,
+  "date": "2026-12-30 07:25",
+  "size": "26.0 GiB",
+  "seeders": "3",
+  "leechers": "9",
+  "completed": "0",
+  "info_hash": "58d6bceba168a531a5011f58ee996d5d0b03aed6",
+  "magnet": "magnet:?xt=urn:btih:58d6bceba168a531a5011f58ee996d5d0b03aed6&dn=%5BAI-Raws%5D%20%E4%BD%A0%E7%9A%84%E5%90%8D%E5%AD%97%E3%80%82%20Your%20Name.%20%E5%90%9B%E3%81%AE%E5%90%8D%E3%81%AF%E3%80%82%204K%20DCPRip%20MKV&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce",
+  "hidden_cue": true,
+  "status": "hidden",
+  "file_count": 1,
+  "files": [
+   [
+    "[AI-Raws] 君の名は。 (DCP[NTSC] HEVC 3840x2160 yuv420p10le FLAC 字幕)[DBAE9863].mkv",
+    "26.0 GiB"
+   ]
+  ],
+  "first_seen": 1798606127
+ },
+ {
   "id": 2201911,
   "view_url": "https://nyaa.si/view/2201911",
   "download_url": "https://nyaa.si/download/2201911.torrent",
