@@ -1,5 +1,69 @@
 [
  {
+  "id": 2203118,
+  "view_url": "https://nyaa.si/view/2203118",
+  "download_url": "https://nyaa.si/download/2203118.torrent",
+  "title": "The Adventure of Drum Kanna DVDR - Complete Series",
+  "category": "Anime - Raw",
+  "category_id": "1_0",
+  "submitter": "Anonymous",
+  "ts": 1798840916,
+  "date": "2027-01-02 01:01",
+  "size": "11.8 GiB",
+  "seeders": "0",
+  "leechers": "0",
+  "completed": "0",
+  "info_hash": "78c4d7b475ca2a873a17607e325f378c522df680",
+  "magnet": "magnet:?xt=urn:btih:78c4d7b475ca2a873a17607e325f378c522df680&dn=The%20Adventure%20of%20Drum%20Kanna%20DVDR%20-%20Complete%20Series&tr=http%3A%2F%2Fnyaa.tracker.wf%3A7777%2Fannounce&tr=udp%3A%2F%2Fopen.stealth.si%3A80%2Fannounce&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337%2Fannounce&tr=udp%3A%2F%2Fexodus.desync.com%3A6969%2Fannounce&tr=udp%3A%2F%2Ftracker.torrent.eu.org%3A451%2Fannounce",
+  "hidden_cue": true,
+  "status": "hidden",
+  "description": "The Adventure of Drum Kanna is a 2002 super puppet show (described as such due to its use of cgi and live action elements) produced for NHK. It is about a 6th grader named Kanna who finds herself turned into a doll wearing an oil drum and landing in a world made of trash, including the people around her.",
+  "file_count": 30,
+  "files": [
+   [
+    "VIDEO_TS.BUP",
+    "12.0 KiB"
+   ],
+   [
+    "VIDEO_TS.IFO",
+    "12.0 KiB"
+   ],
+   [
+    "VIDEO_TS.VOB",
+    "13.6 MiB"
+   ],
+   [
+    "VTS_01_0.BUP",
+    "130.0 KiB"
+   ],
+   [
+    "VTS_01_0.IFO",
+    "130.0 KiB"
+   ],
+   [
+    "VTS_01_0.VOB",
+    "32.3 MiB"
+   ],
+   [
+    "VTS_01_1.VOB",
+    "1023.6 MiB"
+   ],
+   [
+    "VTS_01_2.VOB",
+    "1023.7 MiB"
+   ],
+   [
+    "VTS_01_3.VOB",
+    "1023.6 MiB"
+   ],
+   [
+    "VTS_01_4.VOB",
+    "882.9 MiB"
+   ]
+  ],
+  "first_seen": 1798841011
+ },
+ {
   "id": 2203002,
   "view_url": "https://nyaa.si/view/2203002",
   "download_url": "https://nyaa.si/download/2203002.torrent",
